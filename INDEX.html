@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌷 Tulipanes para Ti</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: #000000;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            padding: 20px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            border-bottom: 2px solid #E91E63;
+            position: relative;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(28px, 6vw, 42px);
+            color: #E91E63;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(233, 30, 99, 0.5);
+        }
+
+        .by-facy {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            font-size: 14px;
+            color: #F48FB1;
+            font-weight: 600;
+        }
+
+        .by-facy a {
+            color: #E91E63;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .by-facy a:hover {
+            color: #FF4081;
+            text-shadow: 0 0 10px rgba(233, 30, 99, 0.8);
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #E91E63, #C2185B);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(233, 30, 99, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(233, 30, 99, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .speed-control label {
+            color: #F48FB1;
+            font-weight: 600;
+        }
+
+        .speed-control input {
+            width: 120px;
+        }
+
+        .speed-control span {
+            color: #E91E63;
+            font-weight: 700;
+            min-width: 30px;
+        }
+
+        /* Canvas Container */
+        .canvas-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000000;
+        }
+
+        #tulipCanvas {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        /* Card Button */
+        .card-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #E91E63, #C2185B);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Dancing Script', cursive;
+            font-size: 24px;
+            font-weight: 700;
+            z-index: 1000;
+            box-shadow: 0 15px 40px rgba(233, 30, 99, 0.5);
+            transition: all 0.4s ease;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .card-btn:hover {
+            transform: translateX(-50%) scale(1.1);
+            box-shadow: 0 20px 50px rgba(233, 30, 99, 0.7);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 15px 40px rgba(233, 30, 99, 0.5);
+            }
+            50% {
+                box-shadow: 0 15px 40px rgba(233, 30, 99, 0.8), 0 0 30px rgba(233, 30, 99, 0.5);
+            }
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            max-width: 700px;
+            width: 100%;
+            padding: 50px 40px;
+            border-radius: 30px;
+            border: 2px solid #E91E63;
+            box-shadow: 
+                0 30px 80px rgba(233, 30, 99, 0.6),
+                0 0 100px rgba(233, 30, 99, 0.3);
+            position: relative;
+            animation: cardOpen 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes cardOpen {
+            from {
+                transform: scale(0.3) rotateY(-180deg);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) rotateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #E91E63;
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 28px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(233, 30, 99, 0.4);
+        }
+
+        .close-btn:hover {
+            transform: rotate(90deg) scale(1.15);
+            background: #C2185B;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .card-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(32px, 6vw, 48px);
+            color: #E91E63;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(233, 30, 99, 0.5);
+        }
+
+        .card-date {
+            font-family: 'Dancing Script', cursive;
+            font-size: 20px;
+            color: #F48FB1;
+            font-weight: 600;
+        }
+
+        .card-content {
+            line-height: 1.9;
+            font-size: clamp(17px, 3vw, 20px);
+            color: #e0e0e0;
+            text-align: justify;
+        }
+
+        .card-content p {
+            margin-bottom: 22px;
+        }
+
+        .love-decoration {
+            text-align: center;
+            font-size: 32px;
+            margin: 25px 0;
+            animation: heartBeat 1.5s ease infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.15); }
+        }
+
+        .signature {
+            text-align: right;
+            font-family: 'Dancing Script', cursive;
+            font-size: 28px;
+            color: #E91E63;
+            margin-top: 35px;
+            text-shadow: 0 0 15px rgba(233, 30, 99, 0.4);
+        }
+
+        /* Scrollbar */
+        .card::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .card::-webkit-scrollbar-track {
+            background: rgba(233, 30, 99, 0.1);
+            border-radius: 10px;
+        }
+
+        .card::-webkit-scrollbar-thumb {
+            background: #E91E63;
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .controls {
+                gap: 10px;
+                padding: 5px;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+
+            .card {
+                padding: 40px 25px;
+            }
+
+            .card-btn {
+                bottom: 20px;
+                padding: 15px 35px;
+                font-size: 20px;
+            }
+        }
+
+        /* Loading */
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #E91E63;
+            font-size: 24px;
+            font-weight: 600;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1 id="pageTitle">🌷 Tulipanes para Ti 🌷</h1>
+        <div class="controls">
+            <button class="btn" id="drawBtn">👨‍🎨 Dibujar</button>
+            <button class="btn" id="pauseBtn">⏸️ Pausar</button>
+            <button class="btn" id="resetBtn">🔄 Reiniciar</button>
+            <div class="speed-control">
+                <label for="speedSlider">Velocidad:</label>
+                <input type="range" id="speedSlider" min="1" max="10" value="5">
+                <span id="speedValue">5</span>
+            </div>
+        </div>
+        <div class="by-facy">by <a href="#" id="facyLink">Facy</a></div>
+    </div>
+
+    <!-- Canvas Container -->
+    <div class="canvas-container">
+        <div class="loading" id="loading">Cargando tulipanes...</div>
+        <canvas id="tulipCanvas"></canvas>
+    </div>
+
+    <!-- Card Button -->
+    <button class="card-btn" id="cardBtn">💌 Abrir Carta de Amor</button>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="card">
+            <button class="close-btn" id="closeBtn">×</button>
+            <div class="card-header">
+                <h2 class="card-title" id="cardTitle">Para Ti, Mi Amor 💝</h2>
+                <div class="card-date">14 de Febrero, 2026 - Día del Amor y la Amistad</div>
+            </div>
+            <div class="card-content">
+                <p>En este día tan especial, quise crear algo único para ti. Estas flores virtuales, aunque no las puedas tocar, llevan consigo algo muy real: mis sentimientos más sinceros.</p>
+                
+                <div class="love-decoration">💕✨💕</div>
+                
+                <p>Desde que llegaste a mi vida laboral, cada día se volvió diferente. Tu sonrisa ilumina la oficina de una manera especial, tu risa es contagiosa, y tu forma de ser hace que todo sea más llevadero. No es solo tu profesionalismo lo que admiro, sino esa persona increíble que eres.</p>
+                
+                <p>Me llamas mucho la atención. No puedo negarlo. Hay algo en ti que va más allá de ser solo una compañera de trabajo. Tu manera de enfrentar los retos, tu actitud positiva, tu carisma natural... todo en ti me hace querer conocerte más cada día.</p>
+                
+                <div class="love-decoration">🌹💖🌹</div>
+                
+                <p>Estos tulipanes representan lo que siento: admiración, respeto, cariño genuino, y sí... también atracción. Cada flor que ves crecer en esta animación simboliza un sentimiento que ha florecido en mi corazón desde que te conozco.</p>
+                
+                <p>Mañana es 14 de febrero, y aunque podría parecer solo otro día, para mí es la oportunidad perfecta para decirte que eres especial. Muy especial. Y que me gustaría que supieras lo mucho que valoro tu existencia en mi vida.</p>
+                
+                <div class="love-decoration">💐💕💐</div>
+                
+                <p>No sé qué nos depara el futuro, pero sé que quería expresarte esto. Quería que supieras que hay alguien aquí que te admira profundamente, que disfruta cada momento compartido contigo, y que cada día espera con ilusión verte llegar.</p>
+                
+                <p>Espero que estas flores digitales te hagan sonreír tanto como tú alegras mis días. Y espero, algún día, poder regalarte flores reales, acompañadas de una conversación sincera sobre lo que siento.</p>
+                
+                <div class="love-decoration">✨💝✨</div>
+                
+                <p>Gracias por ser quien eres, por existir, por hacer que cada día de trabajo sea una oportunidad de verte. Eres maravillosa, y mereces saberlo.</p>
+                
+                <div class="signature">
+                    Con todo mi cariño,<br>
+                    admiración y amor sincero 💖
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        const canvas = document.getElementById('tulipCanvas');
+        const ctx = canvas.getContext('2d');
+        let animationId;
+        let isDrawing = false;
+        let isPaused = false;
+        let speed = 5;
+        let tulips = [];
+        let growthProgress = 0;
+
+        // Configuración del canvas
+        function setupCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+
+        // Clase Tulipán
+        class Tulip {
+            constructor(x, baseY, color, delay = 0) {
+                this.x = x;
+                this.baseY = baseY;
+                this.currentHeight = 0;
+                this.maxHeight = 150 + Math.random() * 100;
+                this.color = color;
+                this.delay = delay;
+                this.stemWidth = 3;
+                this.petalSize = 25 + Math.random() * 15;
+                this.leafOffset = Math.random() * 50 + 30;
+                this.swayOffset = Math.random() * Math.PI * 2;
+                this.swaySpeed = 0.02 + Math.random() * 0.01;
+            }
+
+            grow(progress) {
+                if (progress > this.delay) {
+                    const adjustedProgress = Math.min((progress - this.delay) / (1 - this.delay), 1);
+                    this.currentHeight = this.easeOutCubic(adjustedProgress) * this.maxHeight;
+                }
+            }
+
+            easeOutCubic(t) {
+                return 1 - Math.pow(1 - t, 3);
+            }
+
+            draw(time) {
+                const sway = Math.sin(time * this.swaySpeed + this.swayOffset) * 5;
+                
+                ctx.save();
+                ctx.translate(this.x + sway, this.baseY);
+
+                // Tallo
+                ctx.strokeStyle = '#2d5016';
+                ctx.lineWidth = this.stemWidth;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(
+                    sway * 0.5, -this.currentHeight * 0.5,
+                    0, -this.currentHeight
+                );
+                ctx.stroke();
+
+                // Hojas
+                if (this.currentHeight > 20) {
+                    this.drawLeaf(-10, -this.leafOffset, -0.5);
+                    this.drawLeaf(10, -this.leafOffset - 20, 0.5);
+                }
+
+                // Flor
+                if (this.currentHeight > this.maxHeight * 0.6) {
+                    const flowerProgress = Math.min((this.currentHeight - this.maxHeight * 0.6) / (this.maxHeight * 0.4), 1);
+                    this.drawFlower(0, -this.currentHeight, flowerProgress);
+                }
+
+                ctx.restore();
+            }
+
+            drawLeaf(x, y, rotation) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rotation);
+                
+                ctx.fillStyle = '#4caf50';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 8, 25, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = '#2d5016';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, -25);
+                ctx.lineTo(0, 25);
+                ctx.stroke();
+                
+                ctx.restore();
+            }
+
+            drawFlower(x, y, progress) {
+                ctx.save();
+                ctx.translate(x, y);
+                
+                const scale = this.easeOutCubic(progress);
+                ctx.scale(scale, scale);
+
+                // Pétalos
+                const petalCount = 6;
+                for (let i = 0; i < petalCount; i++) {
+                    const angle = (i / petalCount) * Math.PI * 2;
+                    const openAmount = progress * 0.3;
+                    
+                    ctx.save();
+                    ctx.rotate(angle);
+                    ctx.translate(0, -this.petalSize * (0.3 + openAmount));
+                    
+                    // Gradiente
+                    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, this.petalSize);
+                    gradient.addColorStop(0, this.lightenColor(this.color, 20));
+                    gradient.addColorStop(1, this.color);
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, this.petalSize * 0.5, this.petalSize, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.strokeStyle = this.darkenColor(this.color, 20);
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    
+                    ctx.restore();
+                }
+
+                // Centro
+                const centerGradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 8);
+                centerGradient.addColorStop(0, '#FFD700');
+                centerGradient.addColorStop(1, '#FFA500');
+                
+                ctx.fillStyle = centerGradient;
+                ctx.beginPath();
+                ctx.arc(0, 0, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            lightenColor(color, percent) {
+                const num = parseInt(color.replace('#', ''), 16);
+                const amt = Math.round(2.55 * percent);
+                const R = Math.min(255, (num >> 16) + amt);
+                const G = Math.min(255, (num >> 8 & 0x00FF) + amt);
+                const B = Math.min(255, (num & 0x0000FF) + amt);
+                return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+            }
+
+            darkenColor(color, percent) {
+                const num = parseInt(color.replace('#', ''), 16);
+                const amt = Math.round(2.55 * percent);
+                const R = Math.max(0, (num >> 16) - amt);
+                const G = Math.max(0, (num >> 8 & 0x00FF) - amt);
+                const B = Math.max(0, (num & 0x0000FF) - amt);
+                return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+            }
+        }
+
+        // Crear ramo de tulipanes
+        function createBouquet() {
+            tulips = [];
+            const colors = ['#E91E63', '#F48FB1', '#C2185B', '#FF4081', '#D946A6', '#E35FB8'];
+            const centerX = canvas.width / 2;
+            const baseY = canvas.height - 50;
+            
+            // 15 tulipanes en formación
+            const positions = [
+                // Fila trasera
+                { x: -120, delay: 0 },
+                { x: -80, delay: 0.05 },
+                { x: -40, delay: 0.1 },
+                { x: 0, delay: 0.15 },
+                { x: 40, delay: 0.1 },
+                { x: 80, delay: 0.05 },
+                { x: 120, delay: 0 },
+                // Fila media
+                { x: -100, delay: 0.2 },
+                { x: -50, delay: 0.25 },
+                { x: 50, delay: 0.25 },
+                { x: 100, delay: 0.2 },
+                // Fila frontal
+                { x: -60, delay: 0.3 },
+                { x: -20, delay: 0.35 },
+                { x: 20, delay: 0.35 },
+                { x: 60, delay: 0.3 }
+            ];
+
+            positions.forEach((pos, i) => {
+                const color = colors[i % colors.length];
+                tulips.push(new Tulip(centerX + pos.x, baseY, color, pos.delay));
+            });
+        }
+
+        // Animación
+        function animate(timestamp) {
+            if (isPaused) {
+                animationId = requestAnimationFrame(animate);
+                return;
+            }
+
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (isDrawing) {
+                growthProgress += 0.001 * speed;
+                if (growthProgress > 1) {
+                    growthProgress = 1;
+                    isDrawing = false;
+                }
+
+                tulips.forEach(tulip => {
+                    tulip.grow(growthProgress);
+                    tulip.draw(timestamp * 0.001);
+                });
+            } else if (growthProgress > 0) {
+                tulips.forEach(tulip => {
+                    tulip.draw(timestamp * 0.001);
+                });
+            }
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // Event Listeners
+        document.getElementById('drawBtn').addEventListener('click', () => {
+            isDrawing = true;
+            growthProgress = 0;
+            createBouquet();
+        });
+
+        document.getElementById('pauseBtn').addEventListener('click', () => {
+            isPaused = !isPaused;
+            document.getElementById('pauseBtn').textContent = isPaused ? '▶️ Reanudar' : '⏸️ Pausar';
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            growthProgress = 0;
+            isDrawing = false;
+            isPaused = false;
+            tulips = [];
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            document.getElementById('pauseBtn').textContent = '⏸️ Pausar';
+        });
+
+        document.getElementById('speedSlider').addEventListener('input', (e) => {
+            speed = parseInt(e.target.value);
+            document.getElementById('speedValue').textContent = speed;
+        });
+
+        document.getElementById('cardBtn').addEventListener('click', () => {
+            document.getElementById('modal').classList.add('active');
+        });
+
+        document.getElementById('closeBtn').addEventListener('click', () => {
+            document.getElementById('modal').classList.remove('active');
+        });
+
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') {
+                document.getElementById('modal').classList.remove('active');
+            }
+        });
+
+        // Resize
+        window.addEventListener('resize', () => {
+            setupCanvas();
+            if (tulips.length > 0) {
+                createBouquet();
+            }
+        });
+
+        // Inicializar
+        setupCanvas();
+        document.getElementById('loading').classList.add('hidden');
+        animate(0);
+
+        // Auto-dibujar al cargar
+        setTimeout(() => {
+            document.getElementById('drawBtn').click();
+        }, 500);
+    </script>
+</body>
+</html>
